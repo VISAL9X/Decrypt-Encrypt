@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VISAL_9X  Decrypt & Encrypt | සංකේතනය / විකේතනය</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, JetBrains Mono & Noto Sans Sinhala -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Sinhala', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-cyan-500/30 selection:text-cyan-200 antialiased">
+
+    <!-- Subtle Ambient Background Glow -->
+    <div id="ambient-glow" class="fixed inset-0 pointer-events-none overflow-hidden -z-10 transition-opacity duration-700">
+        <div id="glow-orb-1" class="absolute -top-24 -left-24 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl transition-colors duration-500"></div>
+        <div id="glow-orb-2" class="absolute top-1/2 -right-24 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl transition-colors duration-500"></div>
+    </div>
+
+    <!-- Header / Navigation -->
+    <header class="w-full border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-20">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+            <!-- Brand Title -->
+            <div class="flex items-center gap-3">
+                <div id="brand-icon" class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/20 text-slate-950 font-mono font-bold text-lg transition-all duration-300">
+                    0→1
+                </div>
+                <div>
+                    <h1 id="app-title" class="text-base sm:text-xl font-bold tracking-tight text-white whitespace-pre">VISAL_9X  Decrypt &amp; Encrypt</h1>
+                    <p id="app-subtitle" class="text-xs text-slate-400">Number Shift Encryption & Decryption</p>
+                </div>
+            </div>
+
+            <!-- Language Toggle Switch -->
+            <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 shadow-inner">
+                <button id="lang-en" onclick="setLanguage('en')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-slate-800 text-white shadow-sm">
+                    English
+                </button>
+                <button id="lang-si" onclick="setLanguage('si')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-slate-200">
+                    සිංහල
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Application Container -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+        <!-- Mode Selector Tabs (Encrypt vs Decrypt) -->
+        <div class="bg-slate-900/90 border border-slate-800 p-1.5 rounded-2xl grid grid-cols-2 gap-2 shadow-xl">
+            <button id="mode-encrypt" onclick="setMode('encrypt')" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 bg-gradient-to-r from-cyan-500/20 to-emerald-500/20 border border-cyan-500/50 text-cyan-300 shadow-lg shadow-cyan-950/50">
+                <!-- Lock Icon -->
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+                <span id="tab-encrypt-label">Encrypt (+1)</span>
+            </button>
+
+            <button id="mode-decrypt" onclick="setMode('decrypt')" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 border border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/50">
+                <!-- Unlock Icon -->
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/>
+                </svg>
+                <span id="tab-decrypt-label">Decrypt (-1)</span>
+            </button>
+        </div>
+
+        <!-- Converter Workspace Card -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-2xl backdrop-blur-sm space-y-6">
+            
+            <!-- Input & Output Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                
+                <!-- Input Section -->
+                <div class="flex flex-col space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label for="input-text" id="input-label" class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-cyan-400" id="input-dot"></span>
+                            <span>Input Numbers</span>
+                        </label>
+                        <button onclick="loadSample()" id="sample-btn" class="text-xs font-medium text-cyan-400 hover:text-cyan-300 underline underline-offset-4 transition-colors">
+                            Try Sample
+                        </button>
+                    </div>
+                    
+                    <div class="relative flex-grow">
+                        <textarea 
+                            id="input-text" 
+                            rows="4"
+                            oninput="processCipher()"
+                            placeholder="Enter numbers here (e.g., 0129 or 071-2345678)..."
+                            class="w-full h-full min-h-[140px] bg-slate-950/90 border border-slate-800 focus:border-cyan-500/70 focus:ring-2 focus:ring-cyan-500/20 rounded-2xl p-4 font-mono text-lg sm:text-xl text-white placeholder-slate-600 outline-none transition-all resize-none"
+                        ></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+                        <span id="digit-count">Digits converted: 0</span>
+                        <span id="preserve-note">Symbols & spaces preserved</span>
+                    </div>
+                </div>
+
+                <!-- Output Section -->
+                <div class="flex flex-col space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label id="output-label" class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400" id="output-dot"></span>
+                            <span>Encrypted Output</span>
+                        </label>
+                        <span id="mode-badge" class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                            SHIFT +1
+                        </span>
+                    </div>
+
+                    <div id="output-box" class="relative flex-grow min-h-[140px] bg-slate-950 border border-slate-800/90 rounded-2xl p-4 font-mono text-lg sm:text-xl text-cyan-300 break-all whitespace-pre-wrap select-all flex items-start justify-between shadow-inner">
+                        <span id="output-text" class="text-slate-600 select-none">Result will appear here...</span>
+                    </div>
+
+                    <div class="flex items-center justify-end text-xs text-slate-500 px-1">
+                        <span id="realtime-status" class="flex items-center gap-1.5 text-emerald-400/80">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span id="realtime-text">Real-time active</span>
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Action Buttons Bar -->
+            <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+                
+                <!-- Primary Convert Button -->
+                <button id="convert-btn" onclick="processCipher(true)" class="w-full sm:w-auto flex-grow sm:flex-grow-0 px-6 py-3 rounded-xl font-semibold text-sm sm:text-base bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 shadow-lg shadow-cyan-500/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                    <span id="convert-btn-text">Convert Now</span>
+                </button>
+
+                <!-- Secondary Utility Buttons -->
+                <div class="w-full sm:w-auto flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+                    <!-- Copy Result Button -->
+                    <button id="copy-btn" onclick="copyResult()" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl font-medium text-sm bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                        <svg id="copy-icon" class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                        <span id="copy-btn-text">Copy</span>
+                    </button>
+
+                    <!-- Swap & Reverse Mode Button -->
+                    <button id="swap-btn" onclick="swapAndReverse()" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl font-medium text-sm bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 active:scale-[0.98] transition-all flex items-center justify-center gap-2" title="Move output to input and switch mode">
+                        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                        </svg>
+                        <span id="swap-btn-text">Swap & Reverse</span>
+                    </button>
+
+                    <!-- Clear Button -->
+                    <button id="clear-btn" onclick="clearAll()" class="px-4 py-3 rounded-xl font-medium text-sm bg-slate-900 hover:bg-rose-950/50 text-slate-400 hover:text-rose-300 border border-slate-800 hover:border-rose-800/60 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                        <span id="clear-btn-text">Clear</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Cipher Key Reference Table Card -->
+        <div class="bg-slate-900/60 border border-slate-800/90 rounded-3xl p-5 sm:p-6 shadow-lg">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                    <h2 id="ref-title" class="text-sm sm:text-base font-bold text-slate-200 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-cyan-400" id="ref-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                        <span id="ref-heading">Active Cipher Key Mapping (Encrypt: +1 Shift)</span>
+                    </h2>
+                    <p id="ref-desc" class="text-xs text-slate-400 mt-0.5">Each digit is automatically replaced according to this rule.</p>
+                </div>
+            </div>
+
+            <!-- 10-Digit Mapping Grid -->
+            <div id="mapping-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                <!-- Populated dynamically via JavaScript -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full border-t border-slate-900 py-4 text-center text-xs text-slate-500">
+        <p id="footer-text">DigitCipher • Instant Bilingual Number Encryption & Decryption</p>
+    </footer>
+
+    <!-- Toast Notification Banner (Replaces alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-medium">
+            <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="toast-message">Copied to clipboard!</span>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let currentLang = 'en'; // 'en' or 'si'
+        let currentMode = 'encrypt'; // 'encrypt' or 'decrypt'
+
+        // Exact Cipher Mapping Dictionaries
+        const ENCRYPT_MAP = {
+            '0': '1', '1': '2', '2': '3', '3': '4', '4': '5',
+            '5': '6', '6': '7', '7': '8', '8': '9', '9': '0'
+        };
+
+        const DECRYPT_MAP = {
+            '1': '0', '2': '1', '3': '2', '4': '3', '5': '4',
+            '6': '5', '7': '6', '8': '7', '9': '8', '0': '9'
+        };
+
+        // Bilingual UI Dictionary (English & Sinhala)
+        const TRANSLATIONS = {
+            en: {
+                subtitle: "Number Shift Encryption & Decryption",
+                tabEncrypt: "Encrypt (+1)",
+                tabDecrypt: "Decrypt (-1)",
+                inputLabelEncrypt: "Numbers to Encrypt",
+                inputLabelDecrypt: "Encrypted Numbers to Decrypt",
+                outputLabelEncrypt: "Encrypted Result",
+                outputLabelDecrypt: "Decrypted Original Numbers",
+                placeholderEncrypt: "Enter numbers here (e.g., 0129 or 071-2345678)...",
+                placeholderDecrypt: "Enter encrypted numbers here (e.g., 1230 or 182-3456789)...",
+                outputPlaceholder: "Result will appear here...",
+                trySample: "Try Sample",
+                digitsConverted: "Digits converted:",
+                preserveNote: "Spaces & symbols preserved",
+                realtimeText: "Real-time active",
+                convertBtn: "Convert Now",
+                copyBtn: "Copy",
+                copiedBtn: "Copied!",
+                swapBtn: "Swap & Reverse",
+                clearBtn: "Clear",
+                refHeadingEncrypt: "Active Cipher Key Mapping (Encrypt: +1 Shift)",
+                refHeadingDecrypt: "Active Cipher Key Mapping (Decrypt: -1 Reverse Shift)",
+                refDesc: "Each digit is automatically replaced according to the table below.",
+                toastCopied: "Result copied to clipboard!",
+                toastEmpty: "Nothing to copy yet!",
+                toastSwappedEncrypt: "Swapped! Switched to Encrypt mode.",
+                toastSwappedDecrypt: "Swapped! Switched to Decrypt mode.",
+                toastCleared: "Cleared all fields.",
+                footer: "DigitCipher • Instant English & සිංහල Number Encryption Tool"
+            },
+            si: {
+                subtitle: "ඉලක්කම් සංකේතනය සහ විකේතනය කිරීමේ මෙවලම",
+                tabEncrypt: "සංකේතනය (Encrypt)",
+                tabDecrypt: "විකේතනය (Decrypt)",
+                inputLabelEncrypt: "සංකේතනය කළ යුතු ඉලක්කම් ඇතුළත් කරන්න",
+                inputLabelDecrypt: "විකේතනය කළ යුතු සංකේතාත්මක ඉලක්කම්",
+                outputLabelEncrypt: "සංකේතනය කළ ප්‍රතිඵලය (Output)",
+                outputLabelDecrypt: "නැවත ලබාගත් මුල් ඉලක්කම් (Output)",
+                placeholderEncrypt: "ඉලක්කම් මෙතන ටයිප් කරන්න (උදා: 0129 හෝ 071-2345678)...",
+                placeholderDecrypt: "සංකේතාත්මක ඉලක්කම් මෙතන ටයිප් කරන්න (උදා: 1230)...",
+                outputPlaceholder: "ප්‍රතිඵලය මෙතැන දිස්වනු ඇත...",
+                trySample: "උදාහරණයක් දමන්න",
+                digitsConverted: "පරිවර්තනය කළ ඉලක්කම් ගණන:",
+                preserveNote: "හිස්තැන් සහ සංකේත වෙනස් නොවේ",
+                realtimeText: "සජීවී පරිවර්තනය සක්‍රීයයි",
+                convertBtn: "පරිවර්තනය කරන්න",
+                copyBtn: "පිටපත් කරන්න",
+                copiedBtn: "පිටපත් විය!",
+                swapBtn: "මාරු කරන්න",
+                clearBtn: "මකන්න",
+                refHeadingEncrypt: "සංකේතන නීතිය (Encrypt: ඉලක්කම +1 වේ)",
+                refHeadingDecrypt: "විකේතන නීතිය (Decrypt: ඉලක්කම -1 වේ)",
+                refDesc: "පහත වගුවට අනුව සෑම ඉලක්කමක්ම ස්වයංක්‍රීයව වෙනස් වේ.",
+                toastCopied: "ප්‍රතිඵලය පිටපත් කරගන්නා ලදී!",
+                toastEmpty: "පිටපත් කිරීමට කිසිවක් නැත!",
+                toastSwappedEncrypt: "මාරු කර Encrypt ක්‍රමයට සකසන ලදී.",
+                toastSwappedDecrypt: "මාරු කර Decrypt ක්‍රමයට සකසන ලදී.",
+                toastCleared: "සියල්ල මකා දමන ලදී.",
+                footer: "VISAL_9X  Decrypt & Encrypt • සිංහල සහ English ඉලක්කම් සංකේතන ඇප් එක"
+            }
+        };
+
+        // Switch Language
+        function setLanguage(lang) {
+            currentLang = lang;
+            const enBtn = document.getElementById('lang-en');
+            const siBtn = document.getElementById('lang-si');
+
+            if (lang === 'en') {
+                enBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-slate-800 text-white shadow-sm";
+                siBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-slate-200";
+            } else {
+                siBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-slate-800 text-white shadow-sm";
+                enBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-slate-200";
+            }
+
+            updateUI();
+        }
+
+        // Switch Mode (Encrypt vs Decrypt)
+        function setMode(mode) {
+            currentMode = mode;
+            const encBtn = document.getElementById('mode-encrypt');
+            const decBtn = document.getElementById('mode-decrypt');
+            const brandIcon = document.getElementById('brand-icon');
+            const convertBtn = document.getElementById('convert-btn');
+            const outputText = document.getElementById('output-text');
+            const modeBadge = document.getElementById('mode-badge');
+            const glowOrb1 = document.getElementById('glow-orb-1');
+            const glowOrb2 = document.getElementById('glow-orb-2');
+            const inputEl = document.getElementById('input-text');
+
+            if (mode === 'encrypt') {
+                encBtn.className = "flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 bg-gradient-to-r from-cyan-500/20 to-emerald-500/20 border border-cyan-500/50 text-cyan-300 shadow-lg shadow-cyan-950/50";
+                decBtn.className = "flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 border border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/50";
+                
+                brandIcon.textContent = "0→1";
+                brandIcon.className = "w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/20 text-slate-950 font-mono font-bold text-lg transition-all duration-300";
+                
+                convertBtn.className = "w-full sm:w-auto flex-grow sm:flex-grow-0 px-6 py-3 rounded-xl font-semibold text-sm sm:text-base bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 shadow-lg shadow-cyan-500/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2";
+                
+                modeBadge.textContent = "SHIFT +1";
+                modeBadge.className = "text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30";
+                
+                inputEl.className = "w-full h-full min-h-[140px] bg-slate-950/90 border border-slate-800 focus:border-cyan-500/70 focus:ring-2 focus:ring-cyan-500/20 rounded-2xl p-4 font-mono text-lg sm:text-xl text-white placeholder-slate-600 outline-none transition-all resize-none";
+                
+                glowOrb1.className = "absolute -top-24 -left-24 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl transition-colors duration-500";
+                glowOrb2.className = "absolute top-1/2 -right-24 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl transition-colors duration-500";
+            } else {
+                decBtn.className = "flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 bg-gradient-to-r from-amber-500/20 to-violet-500/20 border border-amber-500/50 text-amber-300 shadow-lg shadow-amber-950/50";
+                encBtn.className = "flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 border border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/50";
+                
+                brandIcon.textContent = "1→0";
+                brandIcon.className = "w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-violet-500 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 font-mono font-bold text-lg transition-all duration-300";
+                
+                convertBtn.className = "w-full sm:w-auto flex-grow sm:flex-grow-0 px-6 py-3 rounded-xl font-semibold text-sm sm:text-base bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 shadow-lg shadow-amber-500/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2";
+                
+                modeBadge.textContent = "SHIFT -1";
+                modeBadge.className = "text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30";
+                
+                inputEl.className = "w-full h-full min-h-[140px] bg-slate-950/90 border border-slate-800 focus:border-amber-500/70 focus:ring-2 focus:ring-amber-500/20 rounded-2xl p-4 font-mono text-lg sm:text-xl text-white placeholder-slate-600 outline-none transition-all resize-none";
+                
+                glowOrb1.className = "absolute -top-24 -left-24 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl transition-colors duration-500";
+                glowOrb2.className = "absolute top-1/2 -right-24 w-96 h-96 bg-violet-500/10 rounded-full blur-3xl transition-colors duration-500";
+            }
+
+            updateUI();
+        }
+
+        // Update all texts and mapping cards based on language & mode
+        function updateUI() {
+            const t = TRANSLATIONS[currentLang];
+            const isEncrypt = currentMode === 'encrypt';
+
+            document.getElementById('app-subtitle').textContent = t.subtitle;
+            document.getElementById('tab-encrypt-label').textContent = t.tabEncrypt;
+            document.getElementById('tab-decrypt-label').textContent = t.tabDecrypt;
+            
+            document.getElementById('input-label').querySelector('span:last-child').textContent = isEncrypt ? t.inputLabelEncrypt : t.inputLabelDecrypt;
+            document.getElementById('output-label').querySelector('span:last-child').textContent = isEncrypt ? t.outputLabelEncrypt : t.outputLabelDecrypt;
+            document.getElementById('input-text').placeholder = isEncrypt ? t.placeholderEncrypt : t.placeholderDecrypt;
+            
+            document.getElementById('sample-btn').textContent = t.trySample;
+            document.getElementById('preserve-note').textContent = t.preserveNote;
+            document.getElementById('realtime-text').textContent = t.realtimeText;
+            document.getElementById('convert-btn-text').textContent = t.convertBtn;
+            document.getElementById('copy-btn-text').textContent = t.copyBtn;
+            document.getElementById('swap-btn-text').textContent = t.swapBtn;
+            document.getElementById('clear-btn-text').textContent = t.clearBtn;
+            
+            document.getElementById('ref-heading').textContent = isEncrypt ? t.refHeadingEncrypt : t.refHeadingDecrypt;
+            document.getElementById('ref-desc').textContent = t.refDesc;
+            document.getElementById('app-title').textContent = "VISAL_9X  Decrypt & Encrypt";
+            document.getElementById('footer-text').textContent = t.footer;
+
+            renderMappingGrid();
+            processCipher();
+        }
+
+        // Render the 10-digit visual reference grid
+        function renderMappingGrid() {
+            const grid = document.getElementById('mapping-grid');
+            const isEncrypt = currentMode === 'encrypt';
+            const map = isEncrypt ? ENCRYPT_MAP : DECRYPT_MAP;
+            const keys = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+            
+            const accentClass = isEncrypt 
+                ? "text-cyan-400" 
+                : "text-amber-400";
+
+            grid.innerHTML = keys.map(digit => `
+                <div class="bg-slate-950/90 border border-slate-800/80 rounded-xl px-3 py-2.5 flex items-center justify-center gap-2.5 font-mono text-sm sm:text-base shadow-sm">
+                    <span class="text-slate-300 font-semibold">${digit}</span>
+                    <span class="text-slate-600">→</span>
+                    <span class="${accentClass} font-bold">${map[digit]}</span>
+                </div>
+            `).join('');
+        }
+
+        // Core Cipher Transformation Function
+        function transformString(input, mode) {
+            const map = mode === 'encrypt' ? ENCRYPT_MAP : DECRYPT_MAP;
+            let convertedDigits = 0;
+            let result = '';
+
+            for (let i = 0; i < input.length; i++) {
+                const char = input[i];
+                if (Object.prototype.hasOwnProperty.call(map, char)) {
+                    result += map[char];
+                    convertedDigits++;
+                } else {
+                    // Preserve spaces, dashes, letters, or symbols as-is
+                    result += char;
+                }
+            }
+
+            return { result, convertedDigits };
+        }
+
+        // Process Input and Update Output Box
+        function processCipher(animate = false) {
+            const inputVal = document.getElementById('input-text').value;
+            const outputEl = document.getElementById('output-text');
+            const countEl = document.getElementById('digit-count');
+            const t = TRANSLATIONS[currentLang];
+
+            const { result, convertedDigits } = transformString(inputVal, currentMode);
+            countEl.textContent = `${t.digitsConverted} ${convertedDigits}`;
+
+            if (inputVal.length === 0) {
+                outputEl.textContent = t.outputPlaceholder;
+                outputEl.className = "text-slate-600 select-none";
+            } else {
+                outputEl.textContent = result;
+                outputEl.className = currentMode === 'encrypt' 
+                    ? "text-cyan-300 font-bold tracking-wide" 
+                    : "text-amber-300 font-bold tracking-wide";
+            }
+
+            if (animate) {
+                const outputBox = document.getElementById('output-box');
+                outputBox.classList.add('ring-2', currentMode === 'encrypt' ? 'ring-cyan-500/50' : 'ring-amber-500/50');
+                setTimeout(() => {
+                    outputBox.classList.remove('ring-2', 'ring-cyan-500/50', 'ring-amber-500/50');
+                }, 300);
+            }
+        }
+
+        // Load Sample Numbers for Quick Testing
+        function loadSample() {
+            const inputEl = document.getElementById('input-text');
+            inputEl.value = currentMode === 'encrypt' ? "0123456789" : "1234567890";
+            processCipher(true);
+        }
+
+        // Copy Output to Clipboard (using execCommand fallback for iframe compatibility)
+        function copyResult() {
+            const inputVal = document.getElementById('input-text').value;
+            const t = TRANSLATIONS[currentLang];
+
+            if (!inputVal) {
+                showToast(t.toastEmpty, 'amber');
+                return;
+            }
+
+            const outputText = document.getElementById('output-text').textContent;
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = outputText;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.opacity = '0';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            
+            try {
+                document.execCommand('copy');
+                const copyBtnText = document.getElementById('copy-btn-text');
+                copyBtnText.textContent = t.copiedBtn;
+                showToast(t.toastCopied, 'emerald');
+                setTimeout(() => {
+                    copyBtnText.textContent = TRANSLATIONS[currentLang].copyBtn;
+                }, 1800);
+            } catch (err) {
+                console.error('Copy failed', err);
+            } finally {
+                document.body.removeChild(tempTextarea);
+            }
+        }
+
+        // Swap Output into Input and Flip Mode (Encrypt <-> Decrypt)
+        function swapAndReverse() {
+            const inputEl = document.getElementById('input-text');
+            const t = TRANSLATIONS[currentLang];
+
+            if (!inputEl.value) {
+                // If empty, just flip mode
+                const nextMode = currentMode === 'encrypt' ? 'decrypt' : 'encrypt';
+                setMode(nextMode);
+                return;
+            }
+
+            const currentOutput = document.getElementById('output-text').textContent;
+            const nextMode = currentMode === 'encrypt' ? 'decrypt' : 'encrypt';
+            
+            inputEl.value = currentOutput;
+            setMode(nextMode);
+            processCipher(true);
+
+            showToast(nextMode === 'encrypt' ? t.toastSwappedEncrypt : t.toastSwappedDecrypt, 'cyan');
+        }
+
+        // Clear Input & Output
+        function clearAll() {
+            const inputEl = document.getElementById('input-text');
+            if (!inputEl.value) return;
+            inputEl.value = '';
+            processCipher();
+            showToast(TRANSLATIONS[currentLang].toastCleared, 'slate');
+        }
+
+        // Toast Feedback Helper
+        let toastTimeout;
+        function showToast(message, color = 'emerald') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastDot = document.getElementById('toast-dot');
+
+            const dotColors = {
+                emerald: 'bg-emerald-400',
+                cyan: 'bg-cyan-400',
+                amber: 'bg-amber-400',
+                slate: 'bg-slate-400'
+            };
+
+            toastDot.className = `w-2 h-2 rounded-full ${dotColors[color] || 'bg-emerald-400'}`;
+            toastMsg.textContent = message;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2400);
+        }
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            setLanguage('en');
+            setMode('encrypt');
+        });
+    </script>
+</body>
+</html>
